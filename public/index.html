@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClauseHound</title>
+<meta name="description" content="ClauseHound watches your Box and warns before deadlines cost you.">
+<style>
+:root{--bg:#131314;--card:#1e1f20;--card2:#282a2c;--line:#333537;--ink:#e3e3e3;--mut:#9aa0a6;--acc:#a8c7fa;--bad:#f28b82}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Google Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:22px 24px 150px}
+header{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px}
+.brand{color:var(--ink);font-weight:600;font-size:16px}
+.live{display:flex;gap:14px;align-items:center}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#81c995;margin-right:7px;vertical-align:1px}
+.hero{margin:13vh 0 44px}
+h1{font-size:clamp(40px,7vw,58px);font-weight:500;letter-spacing:-.02em;line-height:1.12;margin:0;
+ background:linear-gradient(74deg,#4285f4 0,#9b72cb 32%,#d96570 62%,#e3e3e3 105%);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#c4c7c5;font-size:clamp(20px,3.6vw,30px);font-weight:500;letter-spacing:-.01em;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:52px}
+.stat{background:var(--card);border-radius:20px;padding:20px}
+.stat:hover{background:var(--card2)}
+.stat b{display:block;font-size:clamp(22px,4vw,32px);font-weight:500;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.hot b{color:var(--bad)}
+.stat span{color:var(--mut);font-size:13px}
+h2{font-size:14px;font-weight:600;color:var(--mut);margin:42px 0 14px;letter-spacing:.02em}
+.card{display:flex;justify-content:space-between;align-items:baseline;gap:16px;background:var(--card);border-radius:18px;padding:17px 20px;margin-bottom:10px}
+.card:hover{background:var(--card2)}
+.card .t{font-weight:550}
+.card .d{color:var(--mut);font-size:13px;margin-top:3px}
+.card .a{color:var(--acc);font-weight:600;white-space:nowrap}
+.card.overdue .a{color:var(--bad)}
+.row{display:flex;gap:18px;align-items:baseline;padding:13px 6px;border-bottom:1px solid #26282a;font-size:15px}
+.row .d{color:var(--mut);font-size:13px;width:118px;flex:none}
+.row .src{color:var(--mut);font-size:12px;margin-left:6px}
+.row .t{flex:1;color:#d7dade}
+.row .a{color:var(--acc);font-weight:600;white-space:nowrap}
+#chat{display:flex;flex-direction:column;gap:10px;margin:8px 0 18px}
+.msg{max-width:88%;padding:13px 17px;border-radius:20px;white-space:pre-wrap;line-height:1.55;font-size:15px}
+.msg.agent{background:var(--card);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:#2b3a55;align-self:flex-end;border-bottom-right-radius:6px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;cursor:pointer}
+.chip:hover{background:var(--card2)}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:14px 20px 22px;background:linear-gradient(transparent,var(--bg) 38%)}
+.dockin{max-width:812px;margin:0 auto}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:8px 8px 8px 24px;box-shadow:0 8px 30px #0009}
+.pill input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}
+.pill input::placeholder{color:var(--mut)}
+.send{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--ink);color:#131314;font-size:19px;font-weight:700;cursor:pointer}
+.pack{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer}
+.pack:hover{color:var(--ink);background:var(--card2)}
+#toast{color:var(--mut);font-size:13px;margin-left:10px}
+.empty{color:var(--mut)}
+.steps{display:flex;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:-18px 0 34px}
+.steps b{color:var(--ink);font-weight:600}
+.chip.primary{background:var(--ink);color:#131314;border-color:var(--ink);font-weight:600}
+.drop{border:1.5px dashed var(--line);border-radius:24px;padding:34px 24px;text-align:center;color:var(--mut);cursor:pointer;margin-bottom:16px}
+.drop:hover,.drop.over{border-color:var(--acc);color:var(--ink);background:var(--card)}
+.drop b{color:var(--ink);font-size:17px}
+#paste{width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--ink);font:inherit;padding:16px;min-height:110px;resize:vertical;margin-bottom:12px}
+.link{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;padding:6px 2px}
+.link:hover{color:var(--ink)}.tag{font-size:10px;letter-spacing:.08em;color:#131314;background:var(--acc);border-radius:5px;padding:2px 6px;font-weight:700;vertical-align:2px}
+@media(max-width:620px){.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:14px}.hero{margin-top:9vh}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">ClauseHound</div>
+    <div class="live"><span><span class="dot"></span><span id="live">Not connected</span></span><span id="balance">20 free · $0.00</span></div>
+  </header>
+
+  <section class="hero">
+    <h1>Drop a document.<br>Know every deadline.</h1>
+    <p class="sub" id="summary">Contracts, invoices, renewals — every date and charge hiding inside, instantly.</p>
+  </section>
+
+  <div id="onboard">
+    <div class="drop" id="drop" onclick="document.getElementById('file').click()">
+      <b>Drop a document here</b><br>or tap to choose · .txt .md .csv .json
+    </div>
+    <input type="file" id="file" accept=".txt,.md,.csv,.json,text/plain" hidden onchange="pick(this.files[0])">
+    <textarea id="paste" placeholder="…or paste the contract / invoice text here" hidden></textarea>
+    <div class="chips">
+      <button class="chip primary" id="pasteBtn" onclick="togglePaste()">Paste text</button>
+      <button class="chip" onclick="setMode('box')">Watch my Box continuously</button>
+      <button class="link" onclick="setMode('sample')">Try sample data</button>
+    </div>
+    <div class="steps"><span><b>1</b> Drop document</span><span>→</span><span><b>2</b> See every deadline</span><span>→</span><span><b>3</b> Warned before charges</span></div>
+  </div>
+  <div id="data" hidden>
+  <section class="stats">
+    <div class="stat hot"><b id="risk">—</b><span>At risk · 30 days</span></div>
+    <div class="stat"><b id="next">—</b><span>Next deadline</span></div>
+    <div class="stat"><b id="docs">—</b><span>Documents</span></div>
+  </section>
+  </div>
+
+  <div class="chips">
+    <button class="chip" onclick="tap('Brief me')">Brief me</button>
+    <button class="chip" onclick="tap('What can I still cancel?')">Cancel windows?</button>
+    <button class="chip" onclick="tap('How much is due in total?')">Money due?</button>
+    <button class="pack" id="pack" onclick="pack()">Action pack</button>
+    <span id="toast"></span>
+  </div>
+  <section id="chat"></section>
+
+  <div id="lists" hidden>
+  <h2>Needs you</h2>
+  <section id="needs"></section>
+
+  <h2>Timeline</h2>
+  <section id="timeline"></section>
+  <div class="chips" style="margin-top:28px">
+    <button class="pack" onclick="setMode(null)">Start over</button>
+    <button class="pack" onclick="setMode('box')">Watch my Box</button>
+    <button class="pack" onclick="setMode('sample')">Sample data</button>
+  </div>
+  </div>
+</main>
+
+<div class="dock"><div class="dockin">
+  <div class="pill">
+    <input id="q" placeholder="Ask ClauseHound" onkeydown="if(event.key==='Enter')ask()">
+    <button class="send" onclick="ask()" aria-label="Ask">↑</button>
+  </div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const history = [];
+let mode = null;
+function meter(m){ if (!m) return;
+  $('balance').textContent = m.freeRequestsLeft + ' free · $' + m.balanceUsd.toFixed(2); }
+async function setMode(m){
+  await fetch('/api/mode',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:m})});
+  $('chat').innerHTML=''; history.length=0; load();
+}
+function switchMode(){ setMode(mode==='sample' ? 'box' : 'sample'); }
+function bubble(text, who){
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = text;
+  $('chat').appendChild(d);
+  d.scrollIntoView({behavior:'smooth', block:'center'});
+  return d;
+}
+const tag = () => ''; // sample labelled once in header + summary, not per card
+const humanDate = i => {
+  const d = new Date(i.date + 'T12:00:00')
+    .toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const rel = i.daysUntil < 0 ? `${-i.daysUntil} day${i.daysUntil === -1 ? '' : 's'} ago`
+    : i.daysUntil === 0 ? 'today' : i.daysUntil === 1 ? 'tomorrow'
+    : `in ${i.daysUntil} days`;
+  return `${rel} · ${d}`;
+};
+const card = i =>
+  `<article class="card ${esc(i.urgency)}"><div><div class="t">${esc(i.title || i.label)}${tag(i)}</div>` +
+  `<div class="d">${esc(humanDate(i))} · ${esc(i.source)}</div></div>` +
+  ((i.kind==='payment'||i.kind==='renewal') && i.amount ? `<div class="a">${esc(i.amount)}</div>` : '') + `</article>`;
+const row = i =>
+  `<div class="row"><span class="d">${esc(humanDate(i))}</span>` +
+  `<span class="t">${esc(i.title || i.label)}${tag(i)} <span class="src">${esc(i.source)}</span></span>` +
+  ((i.kind==='payment'||i.kind==='renewal') && i.amount ? `<span class="a">${esc(i.amount)}</span>` : '') + `</div>`;
+function togglePaste(){
+  const t=$('paste');
+  if (t.hidden) { t.hidden=false; t.focus(); $('pasteBtn').textContent='Scan pasted text'; }
+  else if (t.value.trim()) upload('pasted-document.txt', t.value);
+  else t.focus();
+}
+async function pick(f){ if (f) upload(f.name, await f.text()); }
+async function upload(name, text){
+  $('summary').textContent='Reading…';
+  const d=await (await fetch('/api/upload',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({name,text})})).json();
+  if (d.error) { $('summary').textContent=d.error; return; }
+  meter(d.charge); $('chat').innerHTML=''; history.length=0; load();
+}
+const dropEl=document.getElementById('drop');
+['dragover','dragenter'].forEach(e=>dropEl.addEventListener(e,ev=>{ev.preventDefault();dropEl.classList.add('over')}));
+['dragleave','drop'].forEach(e=>dropEl.addEventListener(e,ev=>{ev.preventDefault();dropEl.classList.remove('over')}));
+dropEl.addEventListener('drop',ev=>pick(ev.dataTransfer.files[0]));
+async function load(){
+  const d = await (await fetch('/api/timeline')).json();
+  mode = d.mode;
+  meter(d.meter);
+  $('onboard').hidden = Boolean(mode);
+  $('data').hidden = !mode; $('lists').hidden = !mode;
+  if (!mode) {
+    $('live').textContent = 'Not connected';
+    $('summary').textContent = 'Contracts, invoices, renewals — every date and charge hiding inside, instantly.';
+    return;
+  }
+  $('live').textContent = d.sample ? 'Sample data' : d.source === 'box' ? 'Watching Box' : 'Your document';
+  const risk = Number(d.briefing.amountNext30Usd || 0);
+  $('risk').textContent = '$' + risk.toLocaleString();
+  const upcoming = d.items.find(i => i.daysUntil >= 0) || d.items[0];
+  $('next').textContent = upcoming ? new Date(upcoming.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—';
+  $('docs').textContent = d.documents.length;
+  $('summary').textContent = (d.needsYou.length
+    ? `${d.needsYou.length} things need you · $${risk.toLocaleString()} at risk in 30 days${d.sample ? ' · sample' : ''}.`
+    : 'All clear.');
+  $('needs').innerHTML = d.needsYou.length ? d.needsYou.map(card).join('') : '<p class="empty">All clear.</p>';
+  $('timeline').innerHTML = d.items.map(row).join('');
+}
+function tap(q){ $('q').value = q; ask(); }
+async function ask(){
+  const q = $('q').value.trim();
+  if (!q) return;
+  $('q').value = '';
+  bubble(q, 'me');
+  const wait = bubble('…', 'agent');
+  try {
+    const d = await (await fetch('/api/ask', {
+      method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({q, history})
+    })).json();
+    wait.textContent = d.answer;
+    if (!mode) load();
+    meter(d.charge || d.meter);
+    history.push({q});
+  } catch {
+    // Never a bare dead-end: retry once as a briefing, else explain.
+    try {
+      const d = await (await fetch('/api/ask', {
+        method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({q:'Brief me', history})
+      })).json();
+      wait.textContent = 'That one hiccuped — here\'s your briefing instead:\n' + (d.answer || '');
+      meter(d.charge || d.meter);
+    } catch {
+      wait.textContent = 'I couldn\'t reach the agent just now. Your timeline below is still current — ask me about renewals, cancel windows, money in or money out in a moment.';
+    }
+  }
+}
+async function pack(){
+  const b = $('pack');
+  b.disabled = true;
+  $('toast').textContent = '…';
+  try {
+    const d = await (await fetch('/api/action-pack', {method:'POST'})).json();
+    $('toast').textContent = d.upload?.uploaded ? 'Saved to Box ✓' : (d.sample ? 'Sample pack ready ✓' : 'Pack ready ✓');
+    meter(d.charge || d.meter);
+  } catch { $('toast').textContent = 'Not saved.'; }
+  b.disabled = false;
+}
+load().catch(() => { $('summary').textContent = 'Offline.'; });
+</script>
+</body>
+</html>
